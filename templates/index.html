@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academic Insights | Performance & Early Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=6">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">A</span><span><b>Academic Insights</b><small>Performance & Support</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="side-link active" href="#overview"><span>▦</span> Overview</a>
+      <a class="side-link" href="#analytics"><span>▤</span> Analytics</a>
+      <a class="side-link" href="#support"><span>◎</span> Early support</a>
+      <a class="side-link" href="#students-admin"><span>♙</span> Student records</a>
+      <a class="side-link" href="/attendance"><span>▣</span> Attendance register</a>
+      <a class="side-link" href="/assessments"><span>✎</span> Assessment register</a>
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <div class="privacy-note"><b>Faculty review only</b><p>Indicators help staff decide what to review. They do not make automatic student decisions.</p></div>
+    <div class="db-indicator"><span class="pulse-dot"></span><span>{{ database_label }}</span></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header" id="overview">
+      <div><div class="eyebrow">ACADEMIC ANALYTICS / TERM OVERVIEW</div><h1>Performance dashboard</h1><p class="muted">Understand results, attendance and learning engagement in one place.</p></div>
+      <div class="header-actions"><span class="status-pill"><i></i> Database connected</span></div>
+    </header>
+
+    <section class="metric-grid">
+      <article class="metric-card"><div class="metric-top"><span>Total students</span><span class="metric-icon blue">♙</span></div><strong id="totalStudents">—</strong><small id="studentCaption">All student profiles</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Average score</span><span class="metric-icon violet">▤</span></div><strong id="averageScore">—</strong><small>Normalized to 100</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Attendance rate</span><span class="metric-icon teal">◷</span></div><strong id="attendanceRate">—</strong><small>Valid attended ÷ scheduled</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Pass rate</span><span class="metric-icon green">✓</span></div><strong id="passRate">—</strong><small>Final assessment records</small></article>
+      <article class="metric-card emphasis"><div class="metric-top"><span>Review prompts</span><span class="metric-icon orange">!</span></div><strong id="reviewCount">—</strong><small>For faculty follow-up</small></article>
+    </section>
+
+    <section class="section-block" id="analytics">
+      <div class="section-title"><div><div class="eyebrow">LEARNING OUTCOMES</div><h2>Academic analytics</h2><p class="muted">Compare subjects, follow attendance patterns and inspect score distribution.</p></div></div>
+      <div class="chart-grid">
+        <article class="panel chart-panel wide"><div class="panel-heading"><div><h3>Subject performance</h3><p>Average score and pass rate by subject</p></div><span class="chart-tag">0–100%</span></div><div class="chart-area"><canvas id="subjectChart"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Attendance trend</h3><p>Weighted weekly attendance</p></div><span class="chart-tag">Weekly</span></div><div class="chart-area"><canvas id="attendanceChart"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Score distribution</h3><p>Valid assessment records by score band</p></div><span class="chart-tag">10-point bands</span></div><div class="chart-area"><canvas id="scoreChart"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Learning engagement</h3><p>Recorded learning activity totals</p></div><span class="chart-tag">Activity</span></div><div class="chart-area"><canvas id="engagementChart"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Cohort comparison</h3><p>Average normalized score by cohort</p></div><span class="chart-tag">Cohorts</span></div><div class="chart-area"><canvas id="cohortChart"></canvas></div></article>
+      </div>
+    </section>
+
+    <section class="panel section-panel" id="support">
+      <div class="panel-heading"><div><div class="eyebrow">HUMAN-IN-THE-LOOP</div><h2>Early-support review list</h2><p>Transparent indicators: attendance below 75%, available marks below 40%, or low recorded activity.</p></div><span class="soft-badge orange" id="reviewBadge">Review</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Student</th><th>Cohort</th><th>Program</th><th>Average score</th><th>Attendance</th><th>Review reason</th></tr></thead><tbody id="reviewRows"><tr><td colspan="6" class="table-empty">Loading review indicators…</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel section-panel" id="students-admin">
+      <div class="panel-heading records-heading"><div><div class="eyebrow">STUDENT INFORMATION</div><h2>Student records</h2><p>Create, view, update and delete student profiles. Every change is saved to the active database.</p></div><button class="button button-primary" id="addStudentBtn">＋ Add student</button></div>
+      <div class="table-tools"><label class="search-box"><span>⌕</span><input id="studentSearch" type="search" placeholder="Search ID, name, cohort or program"></label><span class="record-count" id="recordCount">Loading records…</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Student ID</th><th>Student name</th><th>Cohort</th><th>Program</th><th>Status</th><th>Actions</th></tr></thead><tbody id="studentRows"><tr><td colspan="6" class="table-empty">Loading students…</td></tr></tbody></table></div>
+      <p class="message-line" id="crudMessage" role="status">CRUD is connected to PostgreSQL.</p>
+    </section>
+
+    <section class="panel section-panel" id="management">
+      <div class="eyebrow">DATA ENTRY</div><h2>Academic data management</h2><p class="muted">Record class attendance and assessment scores in dedicated registers.</p>
+      <div class="workspace-links"><a class="workspace-link" href="/attendance"><span class="workspace-symbol teal">▣</span><span><b>Attendance register</b><small>Mark present/absent, save and reopen class registers.</small></span><i>→</i></a><a class="workspace-link" href="/assessments"><span class="workspace-symbol violet">✎</span><span><b>Assessment register</b><small>Enter marks, calculate percentages and correct saved scores.</small></span><i>→</i></a></div>
+    </section>
+
+
+    <footer>Academic Performance and Early-Support Insights · Student data should be anonymized for demonstrations.</footer>
+  </main>
+</div>
+
+<dialog class="student-dialog" id="studentDialog">
+  <form id="studentForm" method="dialog">
+    <div class="dialog-header"><div><div class="eyebrow" id="dialogEyebrow">STUDENT PROFILE</div><h2 id="dialogTitle">Add student</h2></div><button class="icon-button" type="button" id="closeDialog" aria-label="Close">×</button></div>
+    <input type="hidden" id="editMode" value="create">
+    <label>Student ID<input id="studentId" maxlength="30" placeholder="e.g. STU001" required></label>
+    <label>Student name<input id="studentName" maxlength="120" placeholder="Optional full name"></label>
+    <div class="form-row"><label>Cohort<input id="studentCohort" placeholder="e.g. FY" required></label><label>Program<input id="studentProgram" placeholder="e.g. BCA" required></label></div>
+    <label>Enrollment status<select id="studentStatus"><option>Active</option><option>On Leave</option><option>Graduated</option><option>Withdrawn</option></select></label>
+    <p class="dialog-hint">Student ID is unique. If academic records are linked, use Withdrawn instead of deleting the profile.</p>
+    <div class="dialog-actions"><button class="button button-outline" type="button" id="cancelDialog">Cancel</button><button class="button button-primary" id="saveStudentBtn" type="submit">Save student</button></div>
+  </form>
+</dialog>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body></html>
